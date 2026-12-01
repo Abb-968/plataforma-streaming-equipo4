@@ -10,7 +10,7 @@ from app.models import (
     PlanPago,
     Suscripcion,
 )
-from app.routers import auth
+from app.routers import auth, profiles, subscriptions
 from app.security import get_password_hash
 
 app = FastAPI(
@@ -162,7 +162,8 @@ def on_startup():
 
 
 app.include_router(auth.router)
-
+app.include_router(profiles.router)
+app.include_router(subscriptions.router)
 
 @app.get("/", tags=["Salud"])
 def root():
