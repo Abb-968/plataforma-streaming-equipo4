@@ -10,13 +10,13 @@ from app.models import (
     PlanPago,
     Suscripcion,
 )
-from app.routers import auth, profiles, subscriptions
+from app.routers import admin, auth, catalog, playback, profiles, subscriptions
 from app.security import get_password_hash
 
 app = FastAPI(
     title="API Plataforma de Streaming - Equipo 4",
     description="MVP SCRUM trazado a los subsistemas SS-01 a SS-08 del diseño RUP.",
-    version="0.2.0",
+    version="1.0.0",
 )
 
 app.add_middleware(
@@ -164,6 +164,10 @@ def on_startup():
 app.include_router(auth.router)
 app.include_router(profiles.router)
 app.include_router(subscriptions.router)
+app.include_router(catalog.router)
+app.include_router(playback.router)
+app.include_router(admin.router)
+
 
 @app.get("/", tags=["Salud"])
 def root():
