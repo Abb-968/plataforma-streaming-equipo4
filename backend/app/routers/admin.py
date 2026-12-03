@@ -42,6 +42,7 @@ def _serializar_contenido_admin(contenido: Contenido, db: Session) -> ContenidoR
         id=contenido.id,
         titulo=contenido.titulo,
         sinopsis=contenido.sinopsis,
+        categoria=contenido.categoria or "General",  # <--- NUEVO
         duracion_seg=contenido.duracion_seg,
         clasificacion=contenido.clasificacion,
         url_stream=contenido.url_stream,
@@ -77,6 +78,7 @@ def crear_contenido(
     nuevo = Contenido(
         titulo=datos.titulo.strip(),
         sinopsis=datos.sinopsis,
+        categoria=datos.categoria.strip(),  # <--- NUEVO
         duracion_seg=datos.duracion_seg,
         clasificacion=datos.clasificacion,
         url_stream=datos.url_stream.strip(),
@@ -110,6 +112,8 @@ def actualizar_contenido(
         contenido.titulo = datos.titulo.strip()
     if datos.sinopsis is not None:
         contenido.sinopsis = datos.sinopsis
+    if datos.categoria is not None:  # <--- NUEVO
+        contenido.categoria = datos.categoria.strip()  # <--- NUEVO
     if datos.duracion_seg is not None:
         contenido.duracion_seg = datos.duracion_seg
     if datos.clasificacion is not None:
