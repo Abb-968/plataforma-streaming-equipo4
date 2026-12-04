@@ -5,7 +5,7 @@ import { Observable, tap } from 'rxjs';
 export const API_BASE_URL =
   (window as any).__API_URL__ ||
   localStorage.getItem('e4_api_url') ||
-  'http://localhost:8000';
+  'https://streame4-api.onrender.com';
   
 export interface Perfil {
   id: string;
