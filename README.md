@@ -24,7 +24,7 @@ La aplicación web y la API REST se encuentran desplegadas en la nube (Vercel, R
 - **Aplicación Web (Frontend Angular):** [https://plataforma-streaming-equipo4.vercel.app](https://plataforma-streaming-equipo4.vercel.app)
 - **Documentación interactiva (Swagger UI):** [https://streame4-api.onrender.com/docs](https://streame4-api.onrender.com/docs)
 
-*(Nota: El backend utiliza una instancia gratuita en Render que entra en suspensión tras 15 minutos sin tráfico; el primer inicio de sesión o consulta puede tardar entre **40 y 50 segundos** en responder mientras se reactiva el servicio).*
+*(Nota: El backend utiliza una instancia gratuita en Render que entra en suspensión tras 15 minutos sin tráfico; el primer inicio de sesión o consulta puede tardar entre 40 y 50 segundos en responder mientras se reactiva el servicio).*
 
 ### Ejecución Local con Docker Compose
 Para levantar la base de datos PostgreSQL, Redis y el backend FastAPI en cualquier equipo local, ejecuta desde la raíz del repositorio:
