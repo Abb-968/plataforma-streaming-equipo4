@@ -40,7 +40,7 @@ Al inicializar PostgreSQL se cargan automáticamente los 3 planes comerciales (`
 
 | Correo | Contraseña | País | Rol | Configuración inicial |
 | :--- | :--- | :---: | :--- | :--- |
-| `suscriptor@equipo4.mx` | `Demo1234!` | `MX` | `SUSCRIPTOR` | Plan Estándar (2 pantallas), perfil titular sin NIP (`Abigail`) y perfil `Infantil` (NIP: `1234`) |
+| `suscriptor@equipo4.mx` | `Demo1234!` | `MX` | `SUSCRIPTOR` | Plan Estándar (2 pantallas), perfil titular sin NIP (`Juanita`) y perfil `Infantil` (NIP: `1234`) |
 | `usuario.us@equipo4.com` | `Demo1234!` | `US` | `SUSCRIPTOR` | Plan Básico (1 pantalla), catálogo licenciado en EE. UU. (`RN-03`) |
 | `admin@equipo4.mx` | `Demo1234!` | `MX` | `ADMIN` | Cuenta editorial para gestión de catálogo (`SS-06` / `SS-07`) |
 
