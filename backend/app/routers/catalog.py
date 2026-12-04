@@ -36,6 +36,7 @@ def _serializar_contenido(contenido: Contenido, db: Session) -> ContenidoRespons
         id=contenido.id,
         titulo=contenido.titulo,
         sinopsis=contenido.sinopsis,
+        categoria=contenido.categoria or "General",
         duracion_seg=contenido.duracion_seg,
         clasificacion=contenido.clasificacion,
         url_stream=contenido.url_stream,
@@ -52,6 +53,7 @@ def _serializar_contenido(contenido: Contenido, db: Session) -> ContenidoRespons
 def listar_catalogo(
     q: Optional[str] = Query(default=None, description="Buscar por título o sinopsis"),
     clasificacion: Optional[ClasificacionType] = Query(default=None),
+    categoria: Optional[str] = Query(default=None),
     cuenta: CuentaSuscriptor = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -77,6 +79,9 @@ def listar_catalogo(
 
     if clasificacion:
         query = query.filter(Contenido.clasificacion == clasificacion)
+
+    if categoria:
+        query = query.filter(Contenido.categoria == categoria)
 
     contenidos = query.order_by(Contenido.titulo.asc()).all()
     return [_serializar_contenido(c, db) for c in contenidos]

@@ -136,6 +136,7 @@ class ContratarPlanRequest(BaseModel):
         description="Si es true, simula un rechazo bancario en comprobante_pago",
     )
 
+
 # ==========================================
 # SS-03: CATÁLOGO TERRITORIAL E HISTORIAL
 # ==========================================
@@ -153,6 +154,7 @@ class ContenidoResponse(BaseModel):
     id: UUID
     titulo: str
     sinopsis: Optional[str] = None
+    categoria: str = "General"
     duracion_seg: int
     clasificacion: str
     url_stream: str
@@ -229,6 +231,7 @@ class HistorialItemResponse(BaseModel):
 class ContenidoCreateRequest(BaseModel):
     titulo: str = Field(..., min_length=1, max_length=200)
     sinopsis: Optional[str] = None
+    categoria: str = Field(default="General", min_length=2, max_length=40)
     duracion_seg: int = Field(..., gt=0)
     clasificacion: ClasificacionType
     url_stream: str = Field(..., min_length=5, max_length=500)
@@ -238,6 +241,7 @@ class ContenidoCreateRequest(BaseModel):
 class ContenidoUpdateRequest(BaseModel):
     titulo: Optional[str] = Field(default=None, min_length=1, max_length=200)
     sinopsis: Optional[str] = None
+    categoria: Optional[str] = Field(default=None, min_length=2, max_length=40)
     duracion_seg: Optional[int] = Field(default=None, gt=0)
     clasificacion: Optional[ClasificacionType] = None
     url_stream: Optional[str] = Field(default=None, min_length=5, max_length=500)

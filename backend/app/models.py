@@ -116,6 +116,7 @@ class Contenido(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     titulo = Column(String(200), nullable=False)
     sinopsis = Column(Text, nullable=True)
+    categoria = Column(String(40), nullable=False, default="General")
     duracion_seg = Column(Integer, nullable=False)
     clasificacion = Column(String(10), nullable=False)
     url_stream = Column(String(500), nullable=False)
