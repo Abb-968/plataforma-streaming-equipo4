@@ -22,9 +22,7 @@ MVP desarrollado bajo metodología SCRUM para la asignatura **Métodos de Desarr
 La aplicación web y la API REST se encuentran desplegadas en la nube (Vercel, Render, Neon PostgreSQL y Upstash Redis) para evaluación y pruebas continuas:
 
 - **Aplicación Web (Frontend Angular):** [https://plataforma-streaming-equipo4.vercel.app](https://plataforma-streaming-equipo4.vercel.app)
-- **API REST (Backend FastAPI):** [https://streame4-api.onrender.com](https://streame4-api.onrender.com)
 - **Documentación interactiva (Swagger UI):** [https://streame4-api.onrender.com/docs](https://streame4-api.onrender.com/docs)
-- **Verificación de estado (Healthcheck):** [https://streame4-api.onrender.com/health](https://streame4-api.onrender.com/health)
 
 *(Nota: El backend utiliza una instancia gratuita en Render que entra en suspensión tras 15 minutos sin tráfico; el primer inicio de sesión o consulta puede tardar entre **40 y 50 segundos** en responder mientras se reactiva el servicio).*
 
