@@ -2,8 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpInterceptorFn, HttpParams } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
-export const API_BASE_URL = 'http://localhost:8000';
-
+export const API_BASE_URL =
+  (window as any).__API_URL__ ||
+  localStorage.getItem('e4_api_url') ||
+  'http://localhost:8000';
+  
 export interface Perfil {
   id: string;
   nombre: string;
@@ -196,6 +199,13 @@ export class ApiService {
     return this.http.post<Perfil>(`${API_BASE_URL}/profiles`, payload);
   }
 
+  updateProfile(
+    id: string,
+    payload: { nombre?: string; fecha_nacimiento?: string; clasificacion_maxima?: string }
+  ): Observable<Perfil> {
+    return this.http.put<Perfil>(`${API_BASE_URL}/profiles/${id}`, payload);
+  }
+  
   deleteProfile(id: string): Observable<void> {
     return this.http.delete<void>(`${API_BASE_URL}/profiles/${id}`);
   }

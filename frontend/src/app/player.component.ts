@@ -1,9 +1,9 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 // @ts-ignore
 import shakaModule from 'shaka-player/dist/shaka-player.compiled.js';
-import { ApiService, AutorizarResponse } from './api.service';
+import { API_BASE_URL, ApiService, AutorizarResponse } from './api.service';
 
 const shaka = (shakaModule as any)?.Player ? shakaModule : (window as any).shaka;
 
@@ -93,6 +93,11 @@ export class PlayerComponent implements OnInit, OnDestroy {
       });
   }
 
+  @HostListener('window:beforeunload')
+  onBeforeUnload(): void {
+    this.cerrarSesion();
+  }
+
   private async iniciarReproductor(url: string, inicioSeg: number): Promise<void> {
     const video = this.videoRef.nativeElement;
     try {
@@ -141,6 +146,7 @@ export class PlayerComponent implements OnInit, OnDestroy {
   private cerrarSesion(): void {
     if (this.heartbeatTimer) {
       clearInterval(this.heartbeatTimer);
+      this.heartbeatTimer = null;
     }
     if (this.player) {
       this.player.destroy().catch(() => {});
@@ -151,14 +157,25 @@ export class PlayerComponent implements OnInit, OnDestroy {
       const video = this.videoRef.nativeElement;
       const pos = Math.floor(video.currentTime || 0);
       const completado = video.duration > 0 && pos >= video.duration - 5;
-      this.api
-        .stopPlayback({
-          sesion_id: this.authData.sesion_id,
-          dispositivo_id: this.api.dispositivoId,
-          posicion_final_seg: pos,
-          completado,
-        })
-        .subscribe();
+      const payload = {
+        sesion_id: this.authData.sesion_id,
+        dispositivo_id: this.api.dispositivoId,
+        posicion_final_seg: pos,
+        completado,
+      };
+
+      const token = this.api.token;
+      if (token) {
+        fetch(`${API_BASE_URL}/playback/stop`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+          keepalive: true,
+        }).catch(() => {});
+      }
     }
   }
 

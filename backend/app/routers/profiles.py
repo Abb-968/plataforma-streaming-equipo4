@@ -15,7 +15,7 @@ from app.schemas import (
 )
 from app.security import get_current_user, get_password_hash, verify_password
 
-router = APIRouter(prefix="/profiles", tags=["SS-01 Perfiles y Control Parental (RN-05)"])
+router = APIRouter(prefix="/profiles", tags=["SS-01 Identidad y Perfiles (RN-05)"])
 
 ORDEN_CLASIFICACION = {
     "TODOS": 0,

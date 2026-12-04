@@ -26,7 +26,7 @@ const GRADIENTES_CATEGORIA: Record<string, string> = {
   imports: [CommonModule, FormsModule, RouterModule],
   template: `
     <div class="container">
-      <!-- Hero Banner Destacado (Estilo Netflix / Max) -->
+      <!-- Hero Banner Destacado -->
       <section
         *ngIf="destacado"
         style="border-radius:16px; padding:36px 32px; margin-bottom:24px; border:1px solid var(--border); position:relative; overflow:hidden;"
@@ -66,18 +66,32 @@ const GRADIENTES_CATEGORIA: Record<string, string> = {
         </button>
       </div>
 
-      <!-- Carrusel Continuar Viendo (Estilo Prime Video) -->
+      <!-- Carrusel Continuar Viendo -->
       <section *ngIf="continuarViendo.length > 0" style="margin-bottom:28px;">
         <h3 style="margin:0 0 12px;">Continuar viendo ({{ api.perfilActivo?.nombre }})</h3>
         <div class="grid-3">
-          <div *ngFor="let h of continuarViendo" class="card" style="padding:14px;">
-            <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px;">
-              <strong>{{ h.titulo }}</strong>
-              <span style="color:var(--muted);">{{ formatearMinSeg(h.posicion_final_seg) }}</span>
+          <div
+            *ngFor="let h of continuarViendo"
+            class="card"
+            style="padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;"
+          >
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:8px;">
+                <strong>{{ h.titulo }}</strong>
+                <span style="color:var(--muted);">Min {{ formatearMinSeg(h.posicion_final_seg) }}</span>
+              </div>
+              <div style="height:5px; background:#2a344a; border-radius:4px; overflow:hidden;">
+                <div style="height:100%; background:var(--primary);" [style.width.%]="calcularProgreso(h)"></div>
+              </div>
             </div>
-            <div style="height:5px; background:#2a344a; border-radius:4px; overflow:hidden;">
-              <div style="height:100%; background:var(--primary);" [style.width.%]="calcularProgreso(h)"></div>
-            </div>
+
+            <button
+              class="btn btn-secondary"
+              style="width:100%; padding:7px 12px; font-size:13px;"
+              (click)="reanudarDesdeHistorial(h)"
+            >
+              ▶ Continuar viendo
+            </button>
           </div>
         </div>
       </section>
@@ -184,6 +198,7 @@ const GRADIENTES_CATEGORIA: Record<string, string> = {
 })
 export class CatalogComponent implements OnInit {
   contenidos: Contenido[] = [];
+  catalogoCompleto: Contenido[] = [];
   destacado: Contenido | null = null;
   continuarViendo: any[] = [];
   categorias = ['Todas', 'Acción', 'Ciencia Ficción', 'Animación', 'Aventura', 'Documental', 'Suspenso'];
@@ -212,6 +227,9 @@ export class CatalogComponent implements OnInit {
     this.api.getCatalog(this.busqueda, this.filtroClasif, catParam).subscribe({
       next: (list) => {
         this.contenidos = list;
+        if (!this.busqueda && !this.filtroClasif && !catParam) {
+          this.catalogoCompleto = list;
+        }
         if (!this.destacado && list.length > 0) {
           this.destacado = list[0];
         }
@@ -236,7 +254,8 @@ export class CatalogComponent implements OnInit {
   }
 
   calcularProgreso(h: any): number {
-    const ref = this.contenidos.find((c) => c.id === h.contenido_id);
+    const ref = this.catalogoCompleto.find((c) => c.id === h.contenido_id)
+      || this.contenidos.find((c) => c.id === h.contenido_id);
     const total = ref?.duracion_seg || 600;
     return Math.min(100, Math.max(8, Math.round((h.posicion_final_seg / total) * 100)));
   }
@@ -262,6 +281,20 @@ export class CatalogComponent implements OnInit {
       return;
     }
     this.router.navigate(['/watch', item.id]);
+  }
+
+  reanudarDesdeHistorial(h: any): void {
+    const item = this.catalogoCompleto.find((c) => c.id === h.contenido_id)
+      || this.contenidos.find((c) => c.id === h.contenido_id);
+    if (item) {
+      this.intentarReproducir(item);
+      return;
+    }
+    if (!this.api.perfilActivo) {
+      this.router.navigate(['/profiles']);
+      return;
+    }
+    this.router.navigate(['/watch', h.contenido_id]);
   }
 
   confirmarNipYReproducir(): void {

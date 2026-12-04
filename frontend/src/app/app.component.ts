@@ -27,9 +27,16 @@ import { ApiService } from './api.service';
 
         <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
           <span class="badge badge-info" translate="no">Región: {{ api.cuenta?.pais_iso }}</span>
-          <span *ngIf="api.perfilActivo" class="badge badge-ok" translate="no">
-            {{ api.perfilActivo.nombre }} · {{ api.perfilActivo.clasificacion_maxima }}
-          </span>
+          <a
+            *ngIf="api.perfilActivo"
+            routerLink="/profiles"
+            title="Cambiar de perfil"
+            class="badge badge-ok"
+            translate="no"
+            style="cursor:pointer; text-decoration:none;"
+          >
+            {{ nombrePerfilLimpio() }} · {{ api.perfilActivo.clasificacion_maxima }}
+          </a>
           <button class="btn btn-secondary" style="padding:6px 12px; font-size:12px;" (click)="salir()">
             Salir
           </button>
@@ -51,6 +58,10 @@ export class AppComponent {
       .subscribe((e) => {
         this.esLogin = e.urlAfterRedirects.startsWith('/login');
       });
+  }
+
+  nombrePerfilLimpio(): string {
+    return (this.api.perfilActivo?.nombre || '').replace(/\s*\(Titular\)\s*/gi, '').trim();
   }
 
   salir(): void {

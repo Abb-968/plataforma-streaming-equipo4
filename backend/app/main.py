@@ -34,6 +34,7 @@ STREAM_MUX_BBB = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
 STREAM_SHAKA_ANGEL = "https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8"
 STREAM_SHAKA_BBB_DARK = "https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8"
 STREAM_SINTEL = "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+STREAM_TEARS_OF_STEEL = "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8"
 
 
 def inicializar_datos_y_catalogo():
@@ -68,10 +69,9 @@ def inicializar_datos_y_catalogo():
                 [
                     Perfil(
                         cuenta_id=cuenta_mx.id,
-                        nombre="Abigail (Titular)",
+                        nombre="Abigail",
                         fecha_nacimiento=date(2004, 5, 9),
                         clasificacion_maxima="MAS_18",
-                        hash_nip=nip_demo,
                         es_titular=True,
                     ),
                     Perfil(
@@ -158,7 +158,21 @@ def inicializar_datos_y_catalogo():
             )
             db.commit()
 
-        # 3. Reparar stream de Exclusiva Norteamérica y categorizar títulos existentes
+        # 3. Limpiar "(Titular)", quitar NIP por defecto del perfil titular demo y categorizar títulos base
+        for p in db.query(Perfil).filter(Perfil.nombre.like("%(Titular)%")).all():
+            p.nombre = p.nombre.replace(" (Titular)", "").replace("(Titular)", "").strip()
+
+        perfil_abigail = (
+            db.query(Perfil)
+            .filter(
+                Perfil.cuenta_id == UUID("33333333-3333-3333-3333-333333333301"),
+                Perfil.es_titular.is_(True),
+            )
+            .first()
+        )
+        if perfil_abigail:
+            perfil_abigail.hash_nip = None
+
         for item in db.query(Contenido).all():
             if "Elephants Dream" in item.titulo or "Norteamérica" in item.titulo:
                 item.url_stream = STREAM_SHAKA_ANGEL
@@ -170,7 +184,7 @@ def inicializar_datos_y_catalogo():
                 item.url_stream = STREAM_SINTEL
                 item.categoria = "Aventura"
             elif "Lágrimas" in item.titulo or "Tears" in item.titulo:
-                item.url_stream = STREAM_SHAKA_BBB_DARK
+                item.url_stream = STREAM_TEARS_OF_STEEL
                 item.categoria = "Ciencia Ficción"
 
         # 4. Agregar 12 películas adicionales por categorías (idempotente)
@@ -272,7 +286,7 @@ def inicializar_datos_y_catalogo():
                 "categoria": "Ciencia Ficción",
                 "duracion_seg": 7680,
                 "clasificacion": "MAS_15",
-                "url_stream": STREAM_SHAKA_ANGEL,
+                "url_stream": STREAM_TEARS_OF_STEEL,
                 "paises": ["US"],
             },
             {
@@ -331,6 +345,7 @@ def on_startup():
     inicializar_datos_y_catalogo()
 
 
+# Secuencia trazada al diseño RUP: SS-01 -> SS-02 -> SS-03 -> SS-04/SS-05 -> SS-06/SS-07
 app.include_router(auth.router)
 app.include_router(profiles.router)
 app.include_router(subscriptions.router)
